@@ -13,7 +13,9 @@ major="${version%%.*}"
 branch="${version%.*}"
 out="$root/build/$version"
 
-sha256="$(curl -fsSL "https://www.php.net/releases/index.php?json&version=${major}&max=200" |
+# A unique query parameter bypasses the php.net CDN, which can serve a release
+# list cached before the release (see scripts/bump.sh).
+sha256="$(curl -fsSL "https://www.php.net/releases/index.php?json&version=${major}&max=200&nocache=$(date +%s)" |
   jq -r --arg v "$version" --arg f "php-${version}.tar.xz" \
     '.[$v].source[]? | select(.filename == $f) | .sha256')"
 if [ -z "$sha256" ]; then
