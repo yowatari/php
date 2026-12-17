@@ -11,8 +11,10 @@ set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
 file="$root/versions.json"
 
+# The php.net CDN caches this URL for up to 30 days, so on release day it can
+# still answer with the previous release. A unique query parameter bypasses it.
 latest() {
-  curl -fsSL "https://www.php.net/releases/index.php?json&version=$1" | jq -r '.version // empty'
+  curl -fsSL "https://www.php.net/releases/index.php?json&version=$1&nocache=$(date +%s)" | jq -r '.version // empty'
 }
 
 branches="$(jq -r '.[] | split(".")[:2] | join(".")' "$file")"
